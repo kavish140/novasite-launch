@@ -203,3 +203,14 @@ a.sn-text-link:hover svg, a:hover > .sn-text-link svg { transform: translate(2px
 }
 @media (max-width: 480px) { .sn-container { width: calc(100% - 40px); } .sn-projects--demos { grid-template-columns: 1fr; } .sn-local-pillars { grid-template-columns: 1fr; gap: 1.5rem; } .sn-local-pillars h3 { margin-top: .65rem; } .sn-review--rating { grid-template-columns: 1fr; } .sn-review--rating .sn-review-author { grid-column: 1; grid-row: auto; margin-top: 1rem; } }
 @media (prefers-reduced-motion: reduce) { .sn-section *, .sn-section *::before, .sn-section *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+
+@media (max-width: 639px) {
+  .sn-section { padding-block: 40px; }
+  .sn-section-head { margin-bottom: 24px; }
+  .sn-section-intro { margin-top: 16px; }
+  .sn-projects--clients .sn-project { margin-bottom: 28px; }
+  .sn-projects--clients .sn-project:last-child { margin-bottom: 0; }
+  .sn-service-row { padding-block: 20px; }
+  .sn-process-layout, .sn-faq-layout, .sn-local-layout, .sn-cta-inner { gap: 24px; }
+  .sn-process-step { padding-block: 20px; }
+}

@@ -1,4 +1,5 @@
-import { ArrowDownToLine, ArrowUpRight, Mail, MessageCircle, Phone, Youtube } from "lucide-react";
+import { useId, useState, type ReactNode } from "react";
+import { ArrowDownToLine, ArrowUpRight, ChevronDown, Mail, MessageCircle, Phone, Youtube } from "lucide-react";
 import { Link } from "react-router";
 import { PHONE_NUMBER, PHONE_TEL_LINK, EMAIL, EMAIL_COMPOSE_LINK, WHATSAPP_URL } from "@/lib/constants";
 import "./site-shell.css";
@@ -16,6 +17,15 @@ const studioLinks = [
 const areas = [
   ["Mulund", "mulund"], ["Thane", "thane"], ["Bandra", "bandra"], ["Powai", "powai"], ["Andheri", "andheri"], ["Bhandup", "bhandup"], ["Nahur", "nahur"], ["Ghatkopar", "ghatkopar"], ["Vikhroli", "vikhroli"], ["Kurla", "kurla"], ["Dadar", "dadar"], ["Lower Parel", "lower-parel"], ["Mahalakshmi", "mahalakshmi"], ["Pedder Road", "pedder-road"],
 ];
+
+function FooterLinkGroup({ title, children }: { title: string; children: ReactNode }) {
+  const [expanded, setExpanded] = useState(false);
+  const id = useId();
+  return <div className="studio-footer-link-group" data-expanded={expanded}>
+    <h3><span className="studio-footer-desktop-title">{title}</span><button type="button" className="studio-footer-toggle" aria-expanded={expanded} aria-controls={id} onClick={() => setExpanded(!expanded)}>{title}<ChevronDown size={18} aria-hidden="true" /></button></h3>
+    <div id={id} className="studio-footer-group-content">{children}</div>
+  </div>;
+}
 
 export default function Footer() {
   return (
@@ -37,9 +47,9 @@ export default function Footer() {
               <a href="https://www.youtube.com/@SiteNova_Web_Design" target="_blank" rel="noopener noreferrer"><Youtube size={15} aria-hidden="true" />YouTube <ArrowUpRight size={12} aria-hidden="true" /></a>
             </div>
           </div>
-          <div><h3>Services</h3><ul>{serviceLinks.map(([label,to]) => <li key={to}><Link to={to}>{label}</Link></li>)}</ul></div>
-          <div><h3>Industries</h3><ul>{industryLinks.map(([label,to]) => <li key={to}><Link to={to}>{label}</Link></li>)}</ul></div>
-          <div><h3>Studio & resources</h3><ul>{studioLinks.map(([label,to]) => <li key={to}><Link to={to}>{label}</Link></li>)}</ul><a className="studio-app-download" href="/downloads/sitenova-beta.apk" download="SiteNova-Beta.apk"><ArrowDownToLine size={15} aria-hidden="true" />Android app <span>Beta</span></a></div>
+          <FooterLinkGroup title="Services"><ul>{serviceLinks.map(([label,to]) => <li key={to}><Link to={to}>{label}</Link></li>)}</ul></FooterLinkGroup>
+          <FooterLinkGroup title="Industries"><ul>{industryLinks.map(([label,to]) => <li key={to}><Link to={to}>{label}</Link></li>)}</ul></FooterLinkGroup>
+          <FooterLinkGroup title="Studio & resources"><ul>{studioLinks.map(([label,to]) => <li key={to}><Link to={to}>{label}</Link></li>)}</ul><a className="studio-app-download" href="/downloads/sitenova-beta.apk" download="SiteNova-Beta.apk"><ArrowDownToLine size={15} aria-hidden="true" />Android app <span>Beta</span></a></FooterLinkGroup>
         </div>
         <div className="studio-footer-areas"><Link to="/locations">Around Mumbai <ArrowUpRight size={14} aria-hidden="true" /></Link><div>{areas.map(([label,slug]) => <Link key={slug} to={`/location/${slug}`}>{label}</Link>)}</div></div>
         <div className="studio-footer-bottom"><p>© {new Date().getFullYear()} SiteNova. Built with care in Mumbai.</p><div><Link to="/privacy-policy">Privacy</Link><Link to="/terms-and-conditions">Terms</Link><Link to="/refund-policy">Refunds</Link><Link to="/delivery-policy">Digital delivery</Link></div></div>
