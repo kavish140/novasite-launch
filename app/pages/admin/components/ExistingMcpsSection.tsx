@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { ExternalLink, Plug } from "lucide-react";
+import { Copy, ExternalLink, Plug } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 const existingMcps = [
   {
@@ -50,6 +51,15 @@ const existingMcps = [
 
 export default function ExistingMcpsSection() {
   const [search, setSearch] = useState("");
+  const [copyStatus, setCopyStatus] = useState<Record<string, string>>({});
+  async function copyEndpoint(id: string, endpoint: string) {
+    try {
+      await navigator.clipboard.writeText(endpoint);
+      setCopyStatus(current => ({ ...current, [id]: "Endpoint copied." }));
+    } catch {
+      setCopyStatus(current => ({ ...current, [id]: "Copy unavailable. Select the endpoint and copy it manually." }));
+    }
+  }
   const query = search.trim().toLowerCase();
   const filtered = existingMcps.filter(mcp =>
     `${mcp.name} ${mcp.purpose} ${mcp.reference} ${mcp.endpoint ?? ""} ${mcp.status}`.toLowerCase().includes(query),
@@ -77,7 +87,15 @@ export default function ExistingMcpsSection() {
             <p className="text-sm">{mcp.purpose}</p>
             <p className="break-words text-xs font-mono text-muted-foreground">{mcp.reference}</p>
             <p className="text-xs text-muted-foreground">{mcp.connection}</p>
-            {mcp.endpoint && <div className="space-y-1"><p className="text-xs font-medium">MCP endpoint</p><code className="block break-all text-xs">{mcp.endpoint}</code></div>}
+            {mcp.endpoint && <div className="space-y-2">
+              <label className="grid gap-1 text-xs font-medium">MCP endpoint
+                <textarea aria-label={`${mcp.name} endpoint`} readOnly rows={3} value={mcp.endpoint} onFocus={event => event.currentTarget.select()} className="w-full min-w-0 resize-none rounded-md border border-input bg-background p-2 font-mono text-xs font-normal" />
+              </label>
+              <Button type="button" variant="outline" size="sm" className="min-h-11 gap-2" aria-label={`Copy ${mcp.name} endpoint`} onClick={() => void copyEndpoint(mcp.id, mcp.endpoint!)}>
+                <Copy className="h-4 w-4" aria-hidden="true" /> Copy MCP endpoint
+              </Button>
+              {copyStatus[mcp.id] && <p role="status" className="text-xs text-muted-foreground">{copyStatus[mcp.id]}</p>}
+            </div>}
             <p className="text-xs text-muted-foreground">{mcp.detail}</p>
             <a href={mcp.website} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 text-sm underline underline-offset-4">
               Open {mcp.name.replace(" MCP", "")} website <ExternalLink className="h-4 w-4" aria-hidden="true" />

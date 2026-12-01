@@ -1051,6 +1051,12 @@ Vitest covers validation, HMAC signing, endpoint failures, and the actual Apps S
 
 ## 16. Changelog
 
+### [2026-12-01] Remove public admin promotion and copy MCP endpoints — source release
+
+- Removed the SiteNova payment-tracking/admin-sign-in card and `/admin/dashboard` link from public `/payments`, reached through Pricing's payment-options link. The remaining recovery panel uses one column. Public Pricing, navigation, footer, shared pages and static-content source were searched for other SiteNova admin-page mentions/links; no other visible hardcoded promotion was found. Generic client-dashboard service descriptions and admin authentication/routing remain unchanged.
+- Existing MCPs now offers Copy MCP endpoint buttons for the three hosted addresses, with per-card clipboard success/failure feedback and selectable read-only endpoint fields for manual copying. The SiteNova stdio entry still has no invented HTTP endpoint. No MCP call or configuration change.
+- Validation: scoped ESLint, application TypeScript and changed-file whitespace checks pass. Source scan finds no other visible hardcoded SiteNova admin-page promotion outside admin/builder pages. Browser clipboard behavior and live deployment were not exercised. Owner authorized pushing this follow-up on 1 December. Release scope is PaymentsDirectory.tsx, ExistingMcpsSection.tsx and this changelog entry only; unrelated local work stays outside the commit. No manual deployment.
+
 ### [2026-12-01] Existing MCPs register — source release
 
 - Added a searchable Existing MCPs section to `/admin/dashboard?tab=personal_projects`, with SiteNova Blog, AI Insights, Toolbox Public and Toolbox Admin MCP cards, purposes, project website links, endpoints, transports and dated reference/status notes. Source: `app/pages/admin/components/ExistingMcpsSection.tsx`, mounted by `PersonalProjectsTab.tsx`.
