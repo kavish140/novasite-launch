@@ -1051,6 +1051,12 @@ Vitest covers validation, HMAC signing, endpoint failures, and the actual Apps S
 
 ## 16. Changelog
 
+### [2026-12-01] Preserve the selected admin tab on refresh
+
+- Dashboard tab selection reads and updates the `tab` query parameter through React Router. Sidebar, command palette and in-dashboard tab actions share this state; refresh and direct URLs retain the selected tab, including `existing_mcps`. Missing/unrecognized tabs fall back to Overview, unrelated query parameters are preserved, and tab changes replace the current history entry.
+- This logic was previously present only in the uncommitted builder work. Release scope is the dashboard's router import/tab-state change and this entry; builder/customer/payment functionality stays outside the commit. No schema, provider, credential or manual deployment change.
+- Validation: isolated release-dashboard ESLint and application TypeScript checks pass. Browser reload checks were attempted, but the local Vite preview repeatedly timed out during dependency optimization; browser acceptance and production deployment remain unverified.
+
 ### [2026-12-01] Remove public admin promotion and copy MCP endpoints — source release
 
 - Removed the SiteNova payment-tracking/admin-sign-in card and `/admin/dashboard` link from public `/payments`, reached through Pricing's payment-options link. The remaining recovery panel uses one column. Public Pricing, navigation, footer, shared pages and static-content source were searched for other SiteNova admin-page mentions/links; no other visible hardcoded promotion was found. Generic client-dashboard service descriptions and admin authentication/routing remain unchanged.

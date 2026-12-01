@@ -1,7 +1,7 @@
 import ScheduledCallsTab from "./tabs/ScheduledCallsTab";
 import { useScheduledCalls } from "./hooks/useScheduledCalls";
 import { useEffect, useState, useCallback } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { supabase } from "@/lib/supabaseClient";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { useToast } from "@/hooks/use-toast";
@@ -128,7 +128,18 @@ export type LeadNote = {
 
 export default function AdminDashboard() {
   const {checkoutOrigin}=usePackagePricing();
-  const [activeTab, setActiveTab] = useState<AdminTab>("overview");
+  const [tabParams, setTabParams] = useSearchParams();
+  const requestedTab = tabParams.get("tab") || "overview";
+  const activeTab: AdminTab = Object.prototype.hasOwnProperty.call(TAB_LABELS, requestedTab)
+    ? requestedTab as AdminTab
+    : "overview";
+  const setActiveTab = useCallback((tab: AdminTab) => {
+    setTabParams(previous => {
+      const next = new URLSearchParams(previous);
+      next.set("tab", tab);
+      return next;
+    }, { replace: true });
+  }, [setTabParams]);
   const paymentHealth=usePaymentHealth();
   const scheduled = useScheduledCalls(activeTab === "overview" || activeTab === "scheduled_calls");
   const upcomingCalls = scheduled.calls.filter(c => c.status === "scheduled" && Date.parse(c.ends_at) >= Date.now()).length;
