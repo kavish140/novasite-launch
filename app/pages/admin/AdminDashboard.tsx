@@ -29,6 +29,7 @@ import SettingsTab from "./tabs/SettingsTab";
 import ActivityLogTab from "./tabs/ActivityLogTab";
 import PaymentsTab from "./tabs/PaymentsTab";
 import PortfolioTab from "./tabs/PortfolioTab";
+import ExistingMcpsSection from "./components/ExistingMcpsSection";
 import {usePackagePricing} from "@/lib/package-pricing";
 import PaymentAlerts from "./components/PaymentAlerts";
 import {usePaymentHealth} from "./hooks/usePaymentHealth";
@@ -456,6 +457,7 @@ export default function AdminDashboard() {
 
   // ── Tab content map ────────────────────────────────────────────────────────
   const tabContent: Record<AdminTab, React.ReactNode> = {
+    existing_mcps: paymentHealth.isAdmin ? <ExistingMcpsSection /> : <p>Checking administrator access…</p>,
     portfolio: <PortfolioTab />,
     payments: paymentHealth.isAdmin?<PaymentsTab health={paymentHealth.health} refreshHealth={paymentHealth.refresh} now={paymentHealth.clock}/>:<p>Checking admin access…</p>,
     scheduled_calls: <ScheduledCallsTab {...scheduled} />,

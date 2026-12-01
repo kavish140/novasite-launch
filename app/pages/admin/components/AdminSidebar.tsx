@@ -29,10 +29,12 @@ import {
   ListChecks,
   ArrowUpRight,
   CreditCard,
+  Plug,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export type AdminTab =
+  | "existing_mcps"
   | "portfolio"
   | "payments"
   | "scheduled_calls"
@@ -130,6 +132,7 @@ export default function AdminSidebar({
       label: "Manage",
       items: [
         { id: "payments", label: "Payments", icon: CreditCard, badge: badges.payments },
+        { id: "existing_mcps", label: "Existing MCPs", icon: Plug },
         { id: "settings", label: "Settings", icon: Settings },
         { id: "activity_log", label: "Activity log", icon: History },
       ],

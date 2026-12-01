@@ -1051,6 +1051,14 @@ Vitest covers validation, HMAC signing, endpoint failures, and the actual Apps S
 
 ## 16. Changelog
 
+### [2026-12-01] Existing MCPs register — source release
+
+- Added a searchable Existing MCPs section to `/admin/dashboard?tab=personal_projects`, with SiteNova Blog, AI Insights, Toolbox Public and Toolbox Admin MCP cards, purposes, project website links, endpoints, transports and dated reference/status notes. Source: `app/pages/admin/components/ExistingMcpsSection.tsx`, mounted by `PersonalProjectsTab.tsx`.
+- At the owner's direction, read the other Codex project chats: `Assess admin page functionality` records both Toolbox endpoints and 10 October live verification (19 public tools/14 admin actions, version 3), corroborated by that project's `supabase/MCP-TEST-REPORT.md`. `Make source credits optional` records the 13 November AI Insights version-10 deployment and 29 passing tests; its `supabase/functions/blog-mcp/README.md` documents the endpoint, 11 tools and transport. Recorded unauthenticated connection settings are historical configuration, not a fresh live check. SiteNova references this repository's stdio wrapper. The register stores no credentials and runs no MCP tools; update the component when references change.
+- Owner authorized GitHub push on 1 December. The source release adds a dedicated Existing MCPs sidebar/command-palette entry; the existing Personal projects integration remains local because its wider manager/builder dependencies are not committed. Stage only the MCP component, four minimal navigation/shell additions and this changelog entry. No database, MCP configuration or manual deployment change. The existing Cloudflare build integration may deploy the push.
+- Validation: scoped ESLint, application TypeScript check and tracked-file whitespace check pass. The isolated MCP-only release snapshot also passes scoped ESLint and the production client/SSR build. Browser layout and live MCP connectivity were not exercised.
+
+
 ### [2026-11-27] Shorter public mobile layouts — local source
 
 - On 28 November, owner authorised committing/pushing this mobile update to the existing GitHub `ssr` branch. Release scope is the four mobile UI source files and this entry only; unrelated builder/payment changes, generated types, runtime state and credentials are excluded. The branch's existing Cloudflare build integration may deploy the push; no manual deployment is requested or performed.
