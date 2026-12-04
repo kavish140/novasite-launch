@@ -18,8 +18,8 @@ type FormValues = z.input<typeof formSchema>;
 const getchoices = (starterPrice:string,businessPrice:string)=>[
   ["Landing Page", `From ${starterPrice}`],
   ["Business Website", `From ${businessPrice}`],
-  ["E-commerce Store", "From ₹18,000"],
-  ["Custom Web App", "From ₹30,000"],
+  ["E-commerce Store", "Custom quote"],
+  ["Custom Web App", "Custom quote"],
   ["Website Redesign", "Quoted after review"],
 ] as const;
 const fieldClass =
@@ -114,7 +114,7 @@ export default function QuoteForm({
     const time = times[state.timeline || ""] || state.timeline;
     if (quoteSchema.shape.timeline.safeParse(time).success)
       setValue("timeline", time as FormValues["timeline"]);
-    if (state.estimateMin !== undefined)
+    if (!state.requirements && state.estimateMin !== undefined)
       setValue(
         "requirements",
         `Calculator estimate: ₹${state.estimateMin}–₹${state.estimateMax ?? state.estimateMin}. Selected add-ons: ${state.addOns?.join(", ") || "None"}.`,

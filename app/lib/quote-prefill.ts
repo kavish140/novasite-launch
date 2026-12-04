@@ -32,11 +32,11 @@ export function quoteBudgetPrefill(state: QuotePrefill, pricing: PublicPricing) 
     case "E-commerce Store":
     case "E-Commerce Store":
     case "Ecommerce":
-      return budgetForAmount(18000);
+      return "Flexible / Custom";
     case "Custom Web App":
     case "Web Application":
     case "Web App":
-      return budgetForAmount(30000);
+      return "Flexible / Custom";
     default:
       return undefined;
   }

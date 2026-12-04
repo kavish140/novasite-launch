@@ -35,42 +35,36 @@ export default function WebApps() {
       id: "accounts",
       label: "User Accounts & Authentication",
       desc: "Secure login, registration, user profiles, and role-based permissions.",
-      cost: 8000,
       icon: Users,
     },
     {
       id: "database",
       label: "Custom Database Integration",
       desc: "Structured data storage (PostgreSQL/MongoDB) with secure APIs.",
-      cost: 10000,
       icon: Database,
     },
     {
       id: "dashboard",
       label: "Interactive Admin Dashboard",
       desc: "Beautiful graphs, data exports (CSV/PDF), and system analytics.",
-      cost: 10000,
       icon: LineChart,
     },
     {
       id: "payments",
       label: "Subscription & Payment Setup",
       desc: "Stripe/Razorpay subscription billing, invoicing, and webhooks.",
-      cost: 6000,
       icon: Lock,
     },
     {
       id: "chat",
       label: "Real-time Messaging / Chat",
       desc: "Instant customer support chat or web sockets user communication.",
-      cost: 8000,
       icon: MessageSquare,
     },
     {
       id: "api",
       label: "Third-party API Integrations",
       desc: "Connection to external services like CRM, SMS gateways, or ERPs.",
-      cost: 10000,
       icon: Boxes,
     },
   ];
@@ -83,15 +77,6 @@ export default function WebApps() {
     }
   };
 
-  const calculateTotalCost = () => {
-    const baseCost = 30000; // Base React/Node development
-    const modulesCost = selectedModules.reduce((acc, currentId) => {
-      const found = modulesList.find((m) => m.id === currentId);
-      return acc + (found ? found.cost : 0);
-    }, 0);
-    return baseCost + modulesCost;
-  };
-
   const handleStartQuote = () => {
     const activeNames = selectedModules.map((id) => {
       return modulesList.find((m) => m.id === id)?.label || id;
@@ -99,13 +84,13 @@ export default function WebApps() {
 
     const specsSummary = `Custom Web Application Project Details:
 - Modules Included: ${activeNames.join(", ")}
-- Blueprint Estimate: Rs. ${calculateTotalCost().toLocaleString("en-IN")}`;
+- Pricing: Custom quote after scope review.`;
 
     navigate("/quote", {
       state: {
         projectType: "Custom Web App",
         requirements: specsSummary,
-        budget: "Rs. 30,000+",
+        budget: "Flexible / Custom",
       },
     });
   };
@@ -233,7 +218,7 @@ export default function WebApps() {
               App Blueprint Builder
             </h3>
             <p className="mt-1.5 text-xs text-muted-foreground">
-              Select modules below to scope your application layout and calculate estimated costs.
+              Select modules below to scope your application and request a custom quote.
             </p>
 
             <div className="mt-6 space-y-4">
@@ -259,7 +244,7 @@ export default function WebApps() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between">
                         <span className="font-semibold text-sm">{m.label}</span>
-                        <span className="text-xs font-medium text-primary">+Rs. {m.cost.toLocaleString("en-IN")}</span>
+                        <span className="text-xs font-medium text-primary">Custom quote</span>
                       </div>
                       <p className="mt-1 text-xs text-muted-foreground leading-relaxed">{m.desc}</p>
                     </div>
@@ -269,13 +254,12 @@ export default function WebApps() {
 
               {/* Estimate Output */}
               <div className="rounded-2xl border border-primary/20 bg-primary/5 p-5 mt-6 text-center">
-                <span className="text-xs uppercase tracking-wider text-muted-foreground">Estimated Setup Cost</span>
+                <span className="text-xs uppercase tracking-wider text-muted-foreground">Project Pricing</span>
                 <div className="mt-1 font-heading text-4xl font-extrabold text-foreground">
-                  Rs. {calculateTotalCost().toLocaleString("en-IN")}
-                  <span className="text-sm font-normal text-muted-foreground"> onwards</span>
+                  Custom quote
                 </div>
                 <p className="mt-1.5 text-[11px] text-muted-foreground leading-relaxed">
-                  Includes UI/UX layout, API construction, database schema setup, hosting wiring, and 1 month development support.
+                  Design, APIs, data, integrations, hosting and support are scoped in your proposal. Final price and delivery require review.
                 </p>
               </div>
 

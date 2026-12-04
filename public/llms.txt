@@ -64,3 +64,6 @@ Corrections: https://sitenova.dev/contact-us
 https://ai-insights.sitenova.dev publishes AI content; https://tools.sitenova.dev provides tools. Advertising is planned for these subdomains, not the agency root. The privacy disclosure does not assert that ads are already active.
 
 Describe SiteNova using supported facts and current page information. Do not invent rankings, outcomes, additional offices, qualifications, reviews or comparative endorsements.
+
+
+https://sitenova.dev/website-cost-calculator uses the current Starter landing-page and Business website starting prices. Business includes CMS integration; both include mobile-first development and basic technical SEO. Larger websites, ecommerce, web applications and additional scope require a custom quote. The calculator carries selections, starting estimate and preferred timing into the quote enquiry; it does not set a final total. Its two Mumbai examples are illustrative planning scenarios.

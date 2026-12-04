@@ -1,463 +1,140 @@
-import {usePackagePricing} from "@/lib/package-pricing";
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { Link } from "react-router";
-import { m as motion } from "framer-motion";
-import {
-  Calculator,
-  ArrowRight,
-  CheckCircle2,
-  ShoppingCart,
-  FileText,
-  Globe,
-  Smartphone,
-  Zap,
-  Search,
-  ShieldCheck,
-} from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import SEO from "@/components/SEO";
 import { JsonLd } from "@/components/JsonLd";
 import PageTransition from "@/components/PageTransition";
+import { usePackagePricing } from "@/lib/package-pricing";
 
-// ─── Pricing config ────────────────────────────────────────────────────────────
-const PAGE_TIERS = [
-  { id: "landing", label: "Landing Page", desc: "1 page · Great for campaigns or simple presence", base: 10000 },
-  { id: "business", label: "Business Website", desc: "Up to 5 pages · Home, About, Services, Contact", base: 15000 },
-  { id: "large", label: "Large Website", desc: "10+ pages · Multiple services, blog, team", base: 28000 },
-  { id: "ecom", label: "E-Commerce Store", desc: "Product catalogue + Razorpay / Stripe checkout", base: 41000 },
-  { id: "webapp", label: "Web Application", desc: "Custom dashboard, booking system, SaaS MVP", base: 50000 },
-];
-
-const ADD_ONS = [
-  { id: "seo", label: "Local SEO Setup", desc: "Google Business Profile, schema markup, keyword targeting", price: 5000, icon: Search },
-  { id: "speed", label: "Performance Optimisation", desc: "Loading speed · Core Web Vitals tuning", price: 4000, icon: Zap },
-  { id: "mobile", label: "Mobile-First Design", desc: "Dedicated mobile UX review and testing", price: 2000, icon: Smartphone },
-  { id: "cms", label: "CMS / Blog", desc: "Admin panel to write and publish articles yourself", price: 6000, icon: FileText },
-  { id: "multilang", label: "Multi-language", desc: "English + Hindi or Gujarati", price: 8000, icon: Globe },
-  { id: "maintenance", label: "Maintenance (6 mo)", desc: "Updates, hosting support, minor changes", price: 9000, icon: ShieldCheck },
-];
-
-const TIMELINE = [
-  { id: "rush", label: "Rush (3–5 days)", multiplier: 1.4, badge: "+40%" },
-  { id: "standard", label: "Standard (7–14 days)", multiplier: 1.0, badge: "Included" },
-  { id: "relaxed", label: "Flexible (3–4 weeks)", multiplier: 0.95, badge: "−5%" },
-];
-
-const getFAQS = (starterPrice:string,businessPrice:string)=>[
-  {
-    q: "How much does a website cost in Mumbai?",
-    a: `A basic single-page website in Mumbai starts from ${starterPrice}. Business websites start from ${businessPrice}; the agreed scope sets the final price. E-commerce and web applications are quoted separately. SiteNova provides transparent, fixed-price quotes.`,
-  },
-  {
-    q: "How much does a website cost in India in 2026?",
-    a: `In 2026, a professional website in India costs anywhere from ₹8,000 for a simple landing page to ₹1,00,000+ for a complex web application. SiteNova's pricing starts at ${starterPrice} for Mumbai small businesses.`,
-  },
-  {
-    q: "What is included in the website price?",
-    a: "Every SiteNova website includes custom design, responsive mobile-first development, basic SEO setup (meta tags, sitemap, schema markup), deployment, and one round of revisions. Add-ons like local SEO setup, CMS, and performance optimisation are available at extra cost.",
-  },
-  {
-    q: "Is there a monthly fee for a website?",
-    a: "No mandatory monthly fee. Optional maintenance packages (₹1,500/mo) cover hosting support and minor updates. Domain and hosting costs (typically ₹2,000–₹5,000/year) are separate and paid to the hosting provider directly.",
-  },
-  {
-    q: "How long does it take to build a website in India?",
-    a: "SiteNova delivers most business websites in 7–14 working days. Landing pages take 3–5 days. Larger projects (e-commerce, web apps) take 3–6 weeks depending on scope and content readiness.",
-  },
-  {
-    q: "Can I get a cheaper website elsewhere?",
-    a: "Cheaper options exist (WordPress templates, DIY builders), but they often carry hidden costs: slow load times, poor SEO, limited customisation, and ongoing plugin fees. SiteNova builds custom sites around your business requirements, loading speed and technical SEO. Compare the agreed scope and ongoing costs when choosing a provider.",
-  },
-];
+const TYPES = [
+  { id: "landing", label: "Landing Page", description: "One page for a campaign, service or simple portfolio." },
+  { id: "business", label: "Business Website", description: "Up to 5 pages with CMS integration for easy updates." },
+  { id: "large", label: "Large Website", description: "More than 5 pages, multiple services or complex content." },
+  { id: "ecom", label: "E-commerce Store", description: "Products, checkout, payment and order workflows." },
+  { id: "webapp", label: "Custom Web App", description: "Accounts, dashboards, booking or custom integrations." },
+] as const;
+const FEATURES = [
+  { id: "cms", label: "CMS / Blog", description: "Edit content or publish articles. CMS integration is included in Business; blog scope is agreed in the proposal." },
+  { id: "seo", label: "Local SEO campaign", description: "Additional local content and search work beyond the package setup." },
+  { id: "multilang", label: "Multiple languages", description: "Additional language versions, translated content and navigation." },
+  { id: "maintenance", label: "Ongoing maintenance", description: "Agree updates, hosting support and minor changes separately." },
+] as const;
+const TIMELINES = ["Urgent (< 2 weeks)", "Normal (2-4 weeks)", "Flexible (1+ months)"] as const;
 
 export default function WebsiteCostCalculator() {
-  const {starterPrice,businessPrice,packages,available}=usePackagePricing();
-  const FAQS=getFAQS(starterPrice,businessPrice);
-  const pageTiers=PAGE_TIERS.map(t=>({...t,base:t.id==="landing"?packages.starter.startingPrice/100:t.id==="business"?packages.business.startingPrice/100:t.id==="large"?packages.business.startingPrice/100+13000:t.base}));
-
-  const [selectedTier, setSelectedTier] = useState(PAGE_TIERS[1].id);
-  const [selectedAddOns, setSelectedAddOns] = useState<Set<string>>(new Set());
-  const [selectedTimeline, setSelectedTimeline] = useState("standard");
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
-
-  const tier = pageTiers.find((t) => t.id === selectedTier)!;
-  const timeline = TIMELINE.find((t) => t.id === selectedTimeline)!;
-
-  const { baseTotal, addOnTotal, grandTotal, grandMin, grandMax } = useMemo(() => {
-    const base = tier.base;
-    const addOn = [...selectedAddOns].reduce((sum, id) => {
-      const a = ADD_ONS.find((x) => x.id === id);
-      return sum + (a?.price ?? 0);
-    }, 0);
-    const total = Math.round((base + addOn) * timeline.multiplier);
-    return {
-      baseTotal: base,
-      addOnTotal: addOn,
-      grandTotal: total,
-      grandMin: Math.round(total * 0.9),
-      grandMax: Math.round(total * 1.1),
-    };
-  }, [tier, selectedAddOns, timeline]);
-
-  const toggleAddOn = (id: string) => {
-    setSelectedAddOns((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  };
-
-  const formatINR = (n: number) =>
-    "₹" + n.toLocaleString("en-IN");
-
+  const { packages, available, starterPrice, businessPrice } = usePackagePricing();
+  const [type, setType] = useState<string>("business");
+  const [features, setFeatures] = useState<string[]>([]);
+  const [timeline, setTimeline] = useState<string>(TIMELINES[1]);
+  const selected = TYPES.find((item) => item.id === type)!;
+  const amount = available && (type === "landing" || type === "business")
+    ? packages[type === "landing" ? "starter" : "business"].startingPrice / 100 : undefined;
+  const price = type === "landing" ? starterPrice : businessPrice;
+  const selectedFeatures = FEATURES.filter((feature) => features.includes(feature.id));
+  const estimate = amount === undefined ? "Custom quote" : `From ${price}`;
+  const requirements = [
+    "Website cost calculator request (Mumbai)",
+    `Website type: ${selected.label}. Scope: ${selected.description}`,
+    `Starting estimate: ${estimate}. Final scope and price require a fixed quote.`,
+    "Included foundation: custom design, mobile-first development and basic technical SEO.",
+    ...(type === "business" ? ["Business package includes CMS integration; detailed blog requirements to be agreed."] : []),
+    `Selected features: ${selectedFeatures.map((feature) => feature.label).join(", ") || "None"}. Additional scope is quoted separately.`,
+    `Requested timeline: ${timeline}. Delivery and any priority fee require confirmation.`,
+    "Domain, hosting, platform subscriptions and ongoing support are agreed separately.",
+  ].join("\n");
   const quoteState = {
-    projectType: tier.label,          // normalised by Quote's typeMap
-    estimateTotal: grandTotal,
-    estimateMin: grandMin,            // number → Quote maps to budgetOption bracket
-    estimateMax: grandMax,
-    timeline: timeline.label,         // normalised by Quote's timelineMap
-    addOns: [...selectedAddOns].map((id) => ADD_ONS.find((a) => a.id === id)?.label ?? id),
+    projectType: type === "large" ? "Business Website" : selected.label,
+    packageName: type === "landing" ? "Starter" : type === "business" ? "Business" : "Premium",
+    estimateTotal: amount, requirements, timeline,
   };
+  const faqs = [
+    { q: "How much does a website cost in Mumbai?", a: available ? `SiteNova landing pages start from ${starterPrice}; business websites with up to 5 pages and CMS integration start from ${businessPrice}. Larger websites, ecommerce and web apps need a custom quote. These are starting prices, not guaranteed final totals.` : "Current package pricing is unavailable. You can still select your requirements and request a fixed quote. Larger websites, ecommerce and web apps are scoped individually." },
+    { q: "Why are landing pages and business websites priced differently?", a: "Starter covers a single page. Business covers up to 5 pages and includes CMS integration. Both include custom design, mobile-first development and basic technical SEO. Extra pages, content workflows and integrations change the scope." },
+    { q: "Does CMS cost extra?", a: "CMS integration is included in the Business package. A CMS for Starter, or extra blog features, content migration and custom publishing workflows, are scoped in your quote. Mobile-first development is included in both packages." },
+    { q: "What ongoing costs should I budget for?", a: "Domain registration, hosting, ecommerce platform subscriptions, paid services and optional maintenance can add ongoing costs. Their provider, amount and renewal terms are agreed separately; this calculator does not include them." },
+    { q: "Is the estimate a fixed quote?", a: "The calculator shows the current package starting price and records your requested features and timing. It does not invent prices for additional scope or apply automatic discounts or rush fees. Request a fixed quote to confirm deliverables, exclusions, ongoing costs and schedule before proceeding." },
+  ];
+  const choiceClass = (active: boolean) => `min-w-0 rounded-xl border p-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${active ? "border-primary bg-primary/5" : "border-border bg-card hover:border-primary/50"}`;
 
   return (
     <PageTransition>
-      <SEO
-        title="Website Cost Calculator India 2026 | How Much Does a Website Cost in Mumbai?"
-        description={`Use our free website cost calculator to estimate how much a website costs in India in 2026. Prices from ${starterPrice} for Mumbai small businesses. Instant estimate, no commitment.`}
-        canonicalUrl="/website-cost-calculator"
-        keywords={[
-          "website cost calculator India",
-          "how much does a website cost in India 2026",
-          "website cost Mumbai",
-          "website design price India",
-          "web development cost Mumbai",
-          "website price calculator",
-          "how much does a website cost in Mumbai",
-        ]}
-
-      />
       <JsonLd data={[
-          {
-            "@context": "https://schema.org",
-            "@type": "WebApplication",
-            name: "SiteNova Website Cost Calculator",
-            url: "https://sitenova.dev/website-cost-calculator",
-            description:
-              "Free interactive tool to estimate website design and development costs in India. Get an instant quote for business websites, e-commerce stores, and web apps.",
-            applicationCategory: "BusinessApplication",
-            operatingSystem: "All",
-            offers: {
-              "@type": "Offer",
-              price: "0",
-              priceCurrency: "INR",
-              description: "Free to use — no sign-up required",
-            },
-            provider: {
-              "@type": "Organization",
-              name: "SiteNova",
-              url: "https://sitenova.dev",
-            },
-          },
-          {
-            "@context": "https://schema.org",
-            "@type": "FAQPage",
-            mainEntity: FAQS.map((f) => ({
-              "@type": "Question",
-              name: f.q,
-              acceptedAnswer: { "@type": "Answer", text: f.a },
-            })),
-          },
-          {
-            "@context": "https://schema.org",
-            "@type": "HowTo",
-            name: "How to estimate the cost of a website in India",
-            description: "Use SiteNova's website cost calculator to get an instant price estimate for your project in India.",
-            step: [
-              { "@type": "HowToStep", name: "Choose your website type", text: "Select from landing page, business website, e-commerce, or web application." },
-              { "@type": "HowToStep", name: "Add optional features", text: "Choose add-ons like local SEO, performance optimisation, or a CMS." },
-              { "@type": "HowToStep", name: "Select your timeline", text: "Standard delivery is 7–14 days. Rush delivery is available for an additional fee." },
-              { "@type": "HowToStep", name: "Get your estimate", text: "Your personalised price range is calculated instantly. Request an exact quote to proceed." },
-            ],
-          },
-          {
-            "@context": "https://schema.org",
-            "@type": "BreadcrumbList",
-            itemListElement: [
-              { "@type": "ListItem", position: 1, name: "Home", item: "https://sitenova.dev/" },
-              { "@type": "ListItem", position: 2, name: "Website Cost Calculator", item: "https://sitenova.dev/website-cost-calculator" },
-            ],
-          },
-        ]} />
-
-
+        { "@context": "https://schema.org", "@type": "WebApplication", name: "SiteNova Website Cost Calculator", url: "https://sitenova.dev/website-cost-calculator", description: "Plan a Mumbai business website using current package starting prices, then request a fixed quote for your selections.", applicationCategory: "BusinessApplication", operatingSystem: "All", offers: { "@type": "Offer", price: "0", priceCurrency: "INR", description: "Free calculator" } },
+        { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
+        { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Home", item: "https://sitenova.dev/" }, { "@type": "ListItem", position: 2, name: "Website Cost Calculator", item: "https://sitenova.dev/website-cost-calculator" }] },
+      ]} />
       <div className="studio-page studio-website-cost-calculator min-h-screen bg-background text-foreground">
         <Navbar />
-
-        {/* Hero */}
-        <section className="studio-service-hero relative overflow-hidden pt-32 pb-12">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(120,119,198,0.08),transparent_60%)]" />
-          <div className="mx-auto max-w-7xl px-6 relative z-10 text-center">
-            <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-medium text-primary mb-6">
-              <Calculator className="h-3.5 w-3.5" />
-              Free Estimate · No Login Required
+        <main className="pb-20">
+          <section className="studio-service-hero px-6 pb-10 pt-32">
+            <div className="mx-auto max-w-4xl text-center">
+              <p className="mb-4 text-sm font-semibold text-primary">Free planning tool · No login required</p>
+              <h1 className="font-heading text-4xl font-extrabold tracking-tight sm:text-6xl">Website cost calculator for Mumbai businesses</h1>
+              <p className="mx-auto mt-5 max-w-2xl text-lg text-muted-foreground">Choose your website, features and timing. See the package starting price and send your selections to SiteNova for a fixed quote.</p>
+              <p className="mt-4 text-sm text-muted-foreground">{available ? `Landing pages from ${starterPrice} · Business websites from ${businessPrice}, including CMS integration.` : "Current package prices are unavailable. You can still plan your project and request a quote."}</p>
+              <Link to="/pricing" className="mt-4 inline-block text-sm underline underline-offset-4">Compare package inclusions</Link>
             </div>
-            <h1 className="font-heading text-4xl font-extrabold tracking-tight sm:text-6xl max-w-4xl mx-auto">
-              Website Cost Calculator{" "}
-              <span className="gradient-text">India 2026</span>
-            </h1>
-            <p className="mt-5 text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              Get an instant price estimate for your website project. Based on real SiteNova pricing for businesses in Mumbai and across India.
-            </p>
-          </div>
-        </section>
-
-        {/* Calculator */}
-        <section className="py-10 pb-20">
-          <div className="mx-auto max-w-7xl px-6">
-            <div className="grid gap-8 lg:grid-cols-[1fr_380px] items-start">
-
-              {/* Left: Inputs */}
-              <div className="space-y-8">
-
-                {/* Step 1: Website Type */}
-                <div className="rounded-3xl border border-border/60 bg-card/50 p-6 sm:p-8">
-                  <h2 className="text-lg font-bold text-foreground mb-1">Step 1 — Choose your website type</h2>
-                  <p className="text-sm text-muted-foreground mb-5">What kind of website do you need?</p>
-                  <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                    {pageTiers.map((t) => (
-                      <button
-                        key={t.id}
-                        id={`tier-${t.id}`}
-                        onClick={() => setSelectedTier(t.id)}
-                        className={`text-left rounded-2xl border p-4 transition-all ${
-                          selectedTier === t.id
-                            ? "border-primary bg-primary/8 shadow-sm"
-                            : "border-border/60 bg-background/60 hover:border-primary/30 hover:bg-card"
-                        }`}
-                      >
-                        <div className="flex items-center justify-between mb-1">
-                          <span className="text-sm font-semibold text-foreground">{t.label}</span>
-                          {selectedTier === t.id && (
-                            <CheckCircle2 className="h-4 w-4 text-primary shrink-0" />
-                          )}
-                        </div>
-                        <p className="text-xs text-muted-foreground leading-relaxed">{t.desc}</p>
-                        <p className="mt-2 text-xs font-semibold text-primary">{available?`From ${formatINR(t.base)}`:"Current package pricing unavailable"}</p>
-                      </button>
-                    ))}
-                  </div>
+          </section>
+          <section aria-label="Website cost calculator" className="mx-auto grid max-w-7xl items-start gap-8 px-6 py-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)]">
+            <div className="min-w-0 space-y-6">
+              <fieldset className="rounded-2xl border border-border p-5 sm:p-7">
+                <legend className="px-2 text-lg font-bold">1. Choose your website type</legend>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {TYPES.map((item) => <button key={item.id} id={`tier-${item.id}`} type="button" aria-pressed={type === item.id} onClick={() => setType(item.id)} className={choiceClass(type === item.id)}>
+                    <span className="block font-semibold">{item.label}</span>
+                    <span className="mt-1 block text-sm text-muted-foreground">{item.description}</span>
+                    <span className="mt-3 block text-sm font-semibold text-primary">{available && (item.id === "landing" || item.id === "business") ? `From ${item.id === "landing" ? starterPrice : businessPrice}` : "Custom quote"}</span>
+                  </button>)}
                 </div>
-
-                {/* Step 2: Add-ons */}
-                <div className="rounded-3xl border border-border/60 bg-card/50 p-6 sm:p-8">
-                  <h2 className="text-lg font-bold text-foreground mb-1">Step 2 — Add optional features</h2>
-                  <p className="text-sm text-muted-foreground mb-5">Select everything you need. Leave blank to keep it simple.</p>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    {ADD_ONS.map((addon) => {
-                      const Icon = addon.icon;
-                      const active = selectedAddOns.has(addon.id);
-                      return (
-                        <button
-                          key={addon.id}
-                          id={`addon-${addon.id}`}
-                          onClick={() => toggleAddOn(addon.id)}
-                          className={`text-left rounded-2xl border p-4 flex gap-3 items-start transition-all ${
-                            active
-                              ? "border-primary bg-primary/8"
-                              : "border-border/60 bg-background/60 hover:border-primary/30 hover:bg-card"
-                          }`}
-                        >
-                          <div className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${active ? "bg-primary/15 text-primary" : "bg-secondary/50 text-muted-foreground"}`}>
-                            <Icon className="h-4 w-4" />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="text-sm font-semibold text-foreground">{addon.label}</span>
-                              {active && <CheckCircle2 className="h-4 w-4 text-primary shrink-0" />}
-                            </div>
-                            <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{addon.desc}</p>
-                            <p className="mt-1 text-xs font-semibold text-primary">+{formatINR(addon.price)}</p>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
+              </fieldset>
+              <fieldset className="rounded-2xl border border-border p-5 sm:p-7">
+                <legend className="px-2 text-lg font-bold">2. Tell us about extra requirements</legend>
+                <p className="mb-4 text-sm text-muted-foreground">Mobile-first design and basic technical SEO are included. Features below record your needs; additional scope requires a quote.</p>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {FEATURES.map((feature) => <button key={feature.id} id={`addon-${feature.id}`} type="button" aria-pressed={features.includes(feature.id)} onClick={() => setFeatures((previous) => previous.includes(feature.id) ? previous.filter((id) => id !== feature.id) : [...previous, feature.id])} className={choiceClass(features.includes(feature.id))}>
+                    <span className="block font-semibold">{feature.label}</span>
+                    <span className="mt-1 block text-sm text-muted-foreground">{feature.description}</span>
+                    <span className="mt-3 block text-sm font-semibold text-primary">{feature.id === "cms" && type === "business" ? "CMS integration included" : "Scope and price by quote"}</span>
+                  </button>)}
                 </div>
-
-                {/* Step 3: Timeline */}
-                <div className="rounded-3xl border border-border/60 bg-card/50 p-6 sm:p-8">
-                  <h2 className="text-lg font-bold text-foreground mb-1">Step 3 — Choose your timeline</h2>
-                  <p className="text-sm text-muted-foreground mb-5">Rush projects incur a priority fee. Flexible projects get a small discount.</p>
-                  <div className="grid gap-3 sm:grid-cols-3">
-                    {TIMELINE.map((t) => (
-                      <button
-                        key={t.id}
-                        id={`timeline-${t.id}`}
-                        onClick={() => setSelectedTimeline(t.id)}
-                        className={`text-left rounded-2xl border p-4 transition-all ${
-                          selectedTimeline === t.id
-                            ? "border-primary bg-primary/8"
-                            : "border-border/60 bg-background/60 hover:border-primary/30 hover:bg-card"
-                        }`}
-                      >
-                        <div className="flex items-center justify-between mb-1">
-                          <span className="text-sm font-semibold text-foreground">{t.label}</span>
-                          {selectedTimeline === t.id && <CheckCircle2 className="h-4 w-4 text-primary shrink-0" />}
-                        </div>
-                        <span className={`inline-block text-xs font-semibold px-2 py-0.5 rounded-full ${t.id === "rush" ? "bg-orange-500/15 text-orange-400" : t.id === "relaxed" ? "bg-green-500/15 text-green-400" : "bg-primary/10 text-primary"}`}>
-                          {t.badge}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              {/* Right: Live estimate (sticky) */}
-              <div className="lg:sticky lg:top-28">
-                <motion.div
-                  key={grandTotal}
-                  initial={{ scale: 0.97, opacity: 0.7 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  transition={{ duration: 0.2 }}
-                  className="rounded-3xl border border-primary/25 bg-gradient-to-br from-primary/8 via-background to-accent/5 p-7 shadow-lg"
-                >
-                  <p className="text-xs font-semibold uppercase tracking-widest text-primary mb-1">Your Estimate</p>
-                  <div className="mt-2">
-                    <p className="text-4xl font-extrabold tracking-tight text-foreground">
-                      {available?`${formatINR(grandMin)} – ${formatINR(grandMax)}`:"Request a current quote"}
-                    </p>
-                    <p className="text-sm text-muted-foreground mt-1">Estimated range · Final quote may vary</p>
-                  </div>
-
-                  {available&&<div className="mt-6 space-y-2 text-sm">
-                    <div className="flex justify-between text-muted-foreground">
-                      <span>{tier.label}</span>
-                      <span className="font-medium text-foreground">{formatINR(baseTotal)}</span>
-                    </div>
-                    {[...selectedAddOns].map((id) => {
-                      const a = ADD_ONS.find((x) => x.id === id)!;
-                      return (
-                        <div key={id} className="flex justify-between text-muted-foreground">
-                          <span>{a.label}</span>
-                          <span className="font-medium text-foreground">+{formatINR(a.price)}</span>
-                        </div>
-                      );
-                    })}
-                    {timeline.id !== "standard" && (
-                      <div className="flex justify-between text-muted-foreground">
-                        <span>Timeline ({timeline.label})</span>
-                        <span className={`font-medium ${timeline.id === "rush" ? "text-orange-400" : "text-green-400"}`}>
-                          {timeline.badge}
-                        </span>
-                      </div>
-                    )}
-                    <div className="border-t border-border/60 pt-3 flex justify-between font-bold text-foreground">
-                      <span>Total estimate</span>
-                      <span>{formatINR(grandTotal)}</span>
-                    </div>
-                  </div>}
-
-                  <div className="mt-6 space-y-3">
-                    <Link
-                      to="/quote"
-                      state={available?quoteState:{projectType:tier.label}}
-                      className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
-                    >
-                      Get Exact Quote <ArrowRight className="h-4 w-4" />
-                    </Link>
-                    <Link
-                      to="/free-audit?utm_source=calculator&utm_medium=cta"
-                      className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-secondary px-5 py-3 text-sm font-semibold text-foreground hover:bg-secondary/80 transition-colors"
-                    >
-                      Free Website Audit First
-                    </Link>
-                  </div>
-
-                  <p className="mt-4 text-xs text-muted-foreground text-center">
-                    No payment required · Response within 24 hrs
-                  </p>
-                </motion.div>
-
-                {/* Trust signals below card */}
-                <div className="mt-4 rounded-2xl border border-border/60 bg-card/40 p-4">
-                  <p className="text-xs font-semibold text-foreground mb-3">Every SiteNova website includes:</p>
-                  <ul className="space-y-1.5">
-                    {[
-                      "Custom design (no templates)",
-                      "Mobile-first development",
-                      "Basic SEO (meta, sitemap, schema)",
-                      "1 round of revisions included",
-                      "Performance targets agreed for your project",
-                    ].map((item) => (
-                      <li key={item} className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <CheckCircle2 className="h-3.5 w-3.5 text-primary shrink-0" />
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
+              </fieldset>
+              <fieldset className="rounded-2xl border border-border p-5 sm:p-7">
+                <legend className="px-2 text-lg font-bold">3. Choose your preferred timing</legend>
+                <p className="mb-4 text-sm text-muted-foreground">Timing depends on content readiness and scope. We confirm the schedule and any priority fee in your proposal.</p>
+                <div className="grid gap-3 sm:grid-cols-3">{TIMELINES.map((item) => <button type="button" key={item} aria-pressed={timeline === item} onClick={() => setTimeline(item)} className={choiceClass(timeline === item)}>{item}</button>)}</div>
+              </fieldset>
             </div>
-          </div>
-        </section>
-
-        {/* FAQ Section */}
-        <section className="py-16 border-t border-border/20" id="faq" aria-labelledby="faq-title">
-          <div className="mx-auto max-w-3xl px-6">
-            <p className="text-xs font-semibold uppercase tracking-widest text-primary mb-3 text-center">Common Questions</p>
-            <h2 id="faq-title" className="text-3xl font-bold tracking-tight text-center mb-10">
-              Website Cost FAQs — India 2026
-            </h2>
-            <div className="space-y-3">
-              {FAQS.map((faq, i) => (
-                <details
-                  key={i}
-                  open={openFaq === i}
-                  onToggle={(e) => setOpenFaq((e.target as HTMLDetailsElement).open ? i : null)}
-                  className="rounded-2xl border border-border/60 bg-card/40 px-6 py-4 group cursor-pointer open:bg-card/60 transition-colors"
-                >
-                  <summary className="font-semibold text-foreground list-none flex justify-between items-center gap-4 select-none">
-                    {faq.q}
-                    <span className="text-primary text-xl font-light shrink-0 group-open:rotate-45 transition-transform duration-200">+</span>
-                  </summary>
-                  <p className="mt-3 text-sm text-muted-foreground leading-relaxed">{faq.a}</p>
-                </details>
-              ))}
+            <aside className="min-w-0 rounded-2xl border border-primary/30 bg-card p-5 sm:p-7 lg:sticky lg:top-28" aria-label="Your estimate">
+              <p className="text-sm font-semibold text-primary">Your starting estimate</p>
+              <p className="mt-2 break-words text-3xl font-extrabold" aria-live="polite" aria-atomic="true">{estimate}</p>
+              <p className="mt-3 text-sm text-muted-foreground">{amount === undefined ? "We need your scope before pricing this project." : "Package starting price, subject to agreed scope. Extra requirements are quoted separately."}</p>
+              <dl className="mt-6 space-y-3 text-sm">
+                <div><dt className="font-semibold">Website</dt><dd>{selected.label}</dd></div>
+                <div><dt className="font-semibold">Features requested</dt><dd>{selectedFeatures.map((feature) => feature.label).join(", ") || "No extra requirements selected"}</dd></div>
+                <div><dt className="font-semibold">Preferred timing</dt><dd>{timeline}</dd></div>
+              </dl>
+              <ul className="mt-5 space-y-2 text-sm text-muted-foreground">{["Custom design", "Mobile-first development", "Basic technical SEO", ...(type === "business" ? ["CMS integration included"] : [])].map((item) => <li key={item} className="flex gap-2"><CheckCircle2 className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />{item}</li>)}</ul>
+              <p className="mt-5 text-sm text-muted-foreground">Domain, hosting, platform subscriptions and ongoing support are agreed separately.</p>
+              <Link to="/quote" state={quoteState} className="mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-primary px-4 py-3 text-center font-semibold text-primary-foreground">Request a fixed quote</Link>
+              <p className="mt-3 text-sm text-muted-foreground">Your estimate and selections carry into the enquiry. No payment required.</p>
+            </aside>
+          </section>
+          <section className="mx-auto max-w-7xl px-6 py-10" aria-labelledby="examples-title">
+            <h2 id="examples-title" className="text-3xl font-bold">Two Mumbai website budget examples</h2>
+            <p className="mt-3 text-muted-foreground">Illustrative scopes, not completed client projects. These use the same current package prices as the calculator.</p>
+            <div className="mt-6 grid gap-5 md:grid-cols-2">
+              <article className="rounded-2xl border border-border bg-card p-6"><h3 className="text-xl font-bold">A Mulund tutor’s campaign landing page</h3><p className="mt-3">One page with course details, tutor introduction and an enquiry form. Choose Landing Page, no extra requirements and normal timing.</p><p className="mt-3 font-semibold">{available ? `Starter ${starterPrice} + no additional scope = starting estimate ${starterPrice}.` : "Starter pricing is unavailable; request a current quote."}</p><p className="mt-3 text-sm text-muted-foreground">Mobile-first design and basic technical SEO are included. Domain and hosting are separate; enrolment payments or a CMS require additional scoping.</p></article>
+              <article className="rounded-2xl border border-border bg-card p-6"><h3 className="text-xl font-bold">A Dadar consultant’s business website</h3><p className="mt-3">Five pages: Home, About, Services, Articles and Contact. Choose Business Website, CMS / Blog and normal timing. Agree the article workflow in the proposal.</p><p className="mt-3 font-semibold">{available ? `Business ${businessPrice} + included CMS integration ₹0 extra = starting estimate ${businessPrice}.` : "Business pricing is unavailable; request a current quote."}</p><p className="mt-3 text-sm text-muted-foreground">Content migration, extra languages or booking integrations need a custom quote. Domain, hosting and ongoing maintenance are separate.</p></article>
             </div>
-          </div>
-        </section>
-
-        {/* Bottom CTA */}
-        <section className="py-16 border-t border-border/20">
-          <div className="mx-auto max-w-3xl px-6 text-center">
-            <ShoppingCart className="h-10 w-10 text-primary mx-auto mb-4" />
-            <h2 className="text-3xl font-bold tracking-tight mb-3">Ready to get started?</h2>
-            <p className="text-muted-foreground mb-7 max-w-lg mx-auto">
-              Use your estimate above and share the details with us. We'll send you a fixed-price quote — no surprises.
-            </p>
-            <div className="flex flex-wrap gap-3 justify-center">
-              <Link
-                to="/quote"
-                state={available?quoteState:{projectType:tier.label}}
-                className="inline-flex items-center gap-2 rounded-lg bg-primary px-7 py-3.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
-              >
-                Start My Quote <ArrowRight className="h-4 w-4" />
-              </Link>
-              <a
-                href="https://wa.me/919326060621?text=Hi%20Kavish%2C%20I%20used%20the%20website%20cost%20calculator%20on%20SiteNova%20and%20I%27d%20like%20to%20get%20a%20quote."
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-lg border border-border bg-secondary px-7 py-3.5 text-sm font-semibold text-foreground hover:bg-secondary/80 transition-colors"
-              >
-                WhatsApp Us
-              </a>
-            </div>
-          </div>
-        </section>
-
+            <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-sm underline underline-offset-4"><Link to="/services/business-websites">Business website scope</Link><Link to="/services/ecommerce">Plan an ecommerce store</Link><Link to="/services/web-applications">Plan a custom web app</Link><Link to="/free-audit">Already have a website? Request an audit</Link></div>
+          </section>
+          <section className="mx-auto max-w-3xl px-6 py-10" aria-labelledby="faq-title">
+            <h2 id="faq-title" className="mb-6 text-3xl font-bold">Website cost questions</h2>
+            <div className="space-y-3">{faqs.map(({ q, a }) => <details key={q} className="rounded-xl border border-border bg-card p-5"><summary className="cursor-pointer font-semibold">{q}</summary><p className="mt-3 text-muted-foreground">{a}</p></details>)}</div>
+            <Link to="/quote" state={quoteState} className="mt-7 inline-flex min-h-12 items-center justify-center rounded-xl bg-primary px-6 py-3 font-semibold text-primary-foreground">Request a fixed quote</Link>
+          </section>
+        </main>
         <Footer />
       </div>
     </PageTransition>

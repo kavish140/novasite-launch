@@ -4,9 +4,9 @@ export { default } from "@/pages/WebsiteCostCalculator";
 export function meta() {
   return buildMeta({
     title:
-      "Website Cost Calculator India 2026 | How Much Does a Website Cost in Mumbai?",
+      "Website Cost Calculator for Mumbai Businesses | SiteNova",
     description:
-      "Use our free website cost calculator to estimate how much a website costs in India in 2026. Current package starting prices for Mumbai small businesses. Instant estimate, no commitment.",
+      "Estimate your Mumbai website budget with current landing page and business package prices, CMS inclusions and worked examples. Request a fixed quote for your selections.",
     canonicalPath: "/website-cost-calculator",
     keywords: [
       "website cost calculator India",

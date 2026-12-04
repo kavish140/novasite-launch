@@ -45,7 +45,7 @@ it("uses the current package price rather than the original starting price",asyn
 
 it("keeps Premium enquiries on a custom budget after choosing the website type",()=>{
  render(<MemoryRouter initialEntries={[{pathname:"/quote",state:{packageName:"Premium"}}]}><QuoteForm/></MemoryRouter>);
- fireEvent.click(screen.getByRole("button",{name:/Custom Web App From/}));
+ fireEvent.click(screen.getByRole("button",{name:/Custom Web App Custom quote/}));
  expect((screen.getByLabelText("Project budget") as HTMLSelectElement).value).toBe("Flexible / Custom");
  expect(screen.getByText("Custom Web App · Premium package")).toBeTruthy();
 });
@@ -59,7 +59,7 @@ it("updates automatic suggestions when the website type changes, preserving a vi
  expect((screen.getByLabelText("Project budget") as HTMLSelectElement).value).toBe("Rs. 15,000 - 30,000");
  fireEvent.change(screen.getByLabelText("Project budget"),{target:{value:"Flexible / Custom"}});
  fireEvent.click(screen.getByRole("button",{name:"Back"}));
- fireEvent.click(screen.getByRole("button",{name:/Custom Web App From/}));
+ fireEvent.click(screen.getByRole("button",{name:/Custom Web App Custom quote/}));
  expect((screen.getByLabelText("Project budget") as HTMLSelectElement).value).toBe("Flexible / Custom");
 });
 
@@ -69,4 +69,17 @@ it.each([true,false])("requires an explicit budget where no matching price is kn
  expect((screen.getByLabelText("Project budget") as HTMLSelectElement).value).toBe("");
  fireEvent.click(screen.getByRole("button",{name:"Continue"}));
  await waitFor(()=>expect(screen.getByRole("alert").textContent).toContain("select your budget"));
+});
+
+
+it.each(["E-commerce Store", "Custom Web App"])("uses a custom quote budget for %s without a supported price", async(projectType)=>{
+ render(<MemoryRouter initialEntries={[{pathname:"/quote",state:{projectType}}]}><QuoteForm/></MemoryRouter>);
+ expect((await screen.findByLabelText("Project budget") as HTMLSelectElement).value).toBe("Flexible / Custom");
+});
+
+it("preserves complete calculator selections when estimate metadata is also present", async()=>{
+ const requirements="Website type: Business Website. CMS included. Selected features: Multiple languages. Requested timeline: Flexible (1+ months). Starting estimate: From ₹15,000.";
+ render(<MemoryRouter initialEntries={[{pathname:"/quote",state:{projectType:"Business Website",requirements,estimateMin:15000,estimateTotal:15000,timeline:"Flexible (1+ months)"}}]}><QuoteForm/></MemoryRouter>);
+ expect((await screen.findByLabelText(/Anything else/) as HTMLTextAreaElement).value).toBe(requirements);
+ expect((screen.getByLabelText("When do you want to launch?") as HTMLSelectElement).value).toBe("Flexible (1+ months)");
 });

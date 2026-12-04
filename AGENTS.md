@@ -64,9 +64,10 @@
 > **SiteNova (sitenova.dev)** is NOT affiliated with `sitenovaagency.com` — that is a completely separate, unrelated business. Always clarify this in Schema.org data and GEO content blocks.
 
 ### Services Offered
-- Business Websites (from ₹15,000)
-- E-Commerce Stores (from ₹18,000 — Razorpay + Stripe integration)
-- Custom Web Applications / Dashboards (from ₹30,000)
+- Landing pages (Starter; current catalog starts from ₹10,000)
+- Business Websites (Business; current catalog starts from ₹15,000, CMS integration included)
+- E-Commerce Stores (custom quote)
+- Custom Web Applications / Dashboards (custom quote)
 - SEO & Speed Audits / Core Web Vitals (from ₹8,000)
 - Google Ads Management (recommended ad spend: ₹10,000–₹15,000/month — management priced based on budget)
 - Meta Ads Management / Facebook & Instagram Ads (recommended ad spend: ₹10,000–₹15,000/month — management priced based on budget)
@@ -1831,3 +1832,28 @@ Production build and automated unit, browser and isolated PostgreSQL checks were
 - Validation: all 100 tests pass, including event-ID replay/conflict, scheduled captured recovery, duplicate-run denial, fresh-decline retry/uncertain blocking, late-capture blocking, admin/non-admin authorization, no manual-paid overrides, queue/history UI and query safeguards. Isolated PostgreSQL tests prove atomic event rollback, one paid transition under repeat reconciliation, monotonic paid/refunded state, scheduler overlap/watchdog/24-hour flags, one retry successor and browser denial. Production build and scoped lint pass; TypeScript retains 62 pre-existing diagnostics and none in payment changes.
 - Deployed payment API v6 and website Worker c0fd2b62-ddd7-4980-ba1b-12b5b11cf6f2 with --keep-vars. Webhook remains v5; reconciler v2. Public configuration enabled=false; live order/retry/checkout remain disabled and missing/forged admin queue identities are denied. Automatic cron runs and the final dispatched validation run completed checked=1/errors=0; the previous captured Paytm payment remains paid. SQL verifies queue/history rows and browser denial. Authenticated live browser queue clicks remain unverified because no signed-in browser session was available; a direct local service-key probe returned 401. No credentials were changed or exposed.
 - Automatic approval review rejected an optional diagnostic inside the production cron because it could interrupt reconciliation. That diagnostic was not deployed; the cron remained unchanged, and separate query tests/SQL permission checks were used. Reviewable source diff: docs/payment-reliability.diff. No Git commit/push, new live order, charge, capture, refund or fulfillment was initiated by the agent. Public flags remain false; the earlier GPay debit still needs provider/bank resolution.
+
+
+### [2026-12-03] Mumbai website calculator and consistent quote pricing — local source
+
+- `/website-cost-calculator` distinguishes the current catalog's single-page Starter and up-to-five-page Business starting prices; Business CMS integration and mobile-first development are included. Removed unsupported large-site/ecommerce/web-app totals, CMS/mobile surcharges, invented range discounts and automatic timeline pricing. Extra requirements and preferred timing are recorded for a fixed proposal. Unavailable pricing hides monetary estimates.
+- Added illustrative Mulund tutor and Dadar consultant worked budgets, ongoing-cost/exclusion guidance, relevant internal links, aligned FAQ/JSON-LD and server-rendered title `Website Cost Calculator for Mumbai Businesses | SiteNova` with a matching description. Both `Request a fixed quote` actions carry starting estimate, type, feature selections, timing, inclusions and exclusions into the existing enquiry wizard.
+- Quote intake preserves supplied requirements when numeric estimate metadata is also present. Ecommerce/web-app choice labels and default budgets now use custom quotes; linked service scope planners retain selections while removing conflicting invented numeric totals. Current Starter/Business catalog values, checkout, lead API and shared theme/MCP source are unchanged. `public/llms.txt` reflects these boundaries.
+- Validation: TypeScript/type generation, scoped ESLint, production client/SSR build and 25 focused quote/conversion cases pass. `scripts/check-website-cost-calculator.mjs` passes 20 browser flows (five website types × 320/390/768/1440px), both quote actions, estimate/features/timing/budget prefill, refresh, editable budget, contact-step navigation and no overflow. Changed-price and unavailable-price fixtures and both custom service labels pass; zero page errors and zero quote submissions. Desktop/mobile calculator and quote screenshots inspected; ignored evidence is `test-results/website-cost-calculator/`. QA uses the actual production build with a synthetic root catalog in a local Node SSR harness, not hosted Cloudflare/runtime pricing or real enquiry delivery. Initial sandbox browser launch was blocked by EPERM; the process-authorized rerun passed and closed its browser/server. No real submission, commit, push, deployment, publication or DNS change; unrelated tracked/untracked work is preserved.
+
+
+
+### [2026-12-03] Approved vivid Soft Fold logo — local assets only
+
+- Replaced public/logo-icon.png, logo-icon.svg, favicon.svg, favicon-16x16.png, favicon-32x32.png, favicon.ico and apple-touch-icon.png with the isolated leftmost orchid mark from the owner-approved SiteNova-Soft-Fold-Vivid.png (SHA-256 2c6760dfa5aa29258f35d9985b6c3b34fe100ab4a6bd0330f5d859fdd001a0ad). Removed board background/caption; preserved original foreground raster colors and shape. SVG files embed the extracted PNG rather than inventing vector geometry.
+- Existing navbar/footer references, dimensions, accessible names, navigation and theme are unchanged. No other project assets or application code changed. Initial saturation mask removed a highlight; corrected using connected background removal before final asset inspection.
+- Final extracted PNG visually inspected; local asset checks recorded in chat. Desktop/mobile browser verification was blocked by an expired browser-tool continuation. No commit, push, deploy, hosted preview, DNS, Supabase or publication.
+
+
+
+### [2026-12-04] Isolated calculator and orchid release verification
+
+- Candidate is isolated in `logs/site-release-20261203`, branch `codex/site-calculator-orchid-20261203`, from verified remote `ssr` baseline `df137d2462a0baaa99c3fcb6453b22de05180287`. Cloudflare build `e9a7fee0-4176-4d3f-9aa3-d9535ea5583d` maps that commit to live main Worker version `e8c3cd39-3284-4ed6-a09d-771f12f9e182` at 100 percent before release.
+- Production `ssr` push runs the existing build/deploy route. Other branches upload preview versions automatically, so no fallback branch push is permitted under the no-hosted-preview instruction. No configuration or trigger was changed.
+- Allowlist is calculator/quote/custom-pricing source and tests, seven approved orchid assets and narrow documentation. Payment/booking APIs and clients, root shell, Worker configuration, manifests/locks, Launch/Builder/admin/MCP/automation/migrations remain byte-identical to the proven production source baseline. Runtime settings/secrets and DNS are untouched; baseline `keep_vars: true` is retained. Production read-only Starter pay, payments, book-a-call and booking settings all returned 200 before release.
+- Isolated client/SSR build passed. Previous 25 focused tests are reused; isolated browser result and final remote/live result follow in the release report. Build dependencies are linked from the existing local installation for local QA; committed dependency manifests and locks remain the exact production baseline and CI installs them normally. No real enquiry, transaction, hosted preview or DNS change is used for verification.

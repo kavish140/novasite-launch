@@ -5,9 +5,9 @@ export { default } from "@/pages/services/Ecommerce";
 export function meta() {
   return buildMeta({
     title:
-      "E-commerce Website Design in Mumbai | Online Store from ₹18,000 | SiteNova",
+      "E-commerce Website Design in Mumbai | Custom Store Quote | SiteNova",
     description:
-      "Launch your online store in Mumbai. SiteNova builds fast, mobile-first e-commerce websites with Razorpay integration, coupon systems & SEO — delivered in 14 days. From ₹18,000.",
+      "Plan your Mumbai online store with SiteNova. Choose your platform, product range and checkout features, then request a custom quote with an agreed scope and schedule.",
     canonicalPath: "/services/ecommerce",
     keywords: [
       "e-commerce web design Mumbai",

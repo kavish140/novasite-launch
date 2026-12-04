@@ -32,36 +32,6 @@ export default function Ecommerce() {
   const [gateways, setGateways] = useState<string[]>(["razorpay"]);
   const [features, setFeatures] = useState<string[]>(["coupons"]);
 
-  // Calculate Price
-  const calculatePrice = () => {
-    let base = 18000;
-
-    // Platform
-    if (platform === "shopify") base += 12000;
-    if (platform === "custom") base += 24000;
-
-    // Products
-    if (productsCount === "medium") base += 9500;
-    if (productsCount === "large") base += 18000;
-
-    // Gateways
-    gateways.forEach((gw) => {
-      if (gw === "stripe") base += 3500;
-      if (gw === "razorpay") base += 2500;
-      if (gw === "cod") base += 1200;
-    });
-
-    // Features
-    features.forEach((feat) => {
-      if (feat === "coupons") base += 1800;
-      if (feat === "inventory") base += 3500;
-      if (feat === "accounts") base += 3000;
-      if (feat === "multicurrency") base += 3500;
-    });
-
-    return base;
-  };
-
   const toggleGateway = (gw: string) => {
     if (gateways.includes(gw)) {
       setGateways(gateways.filter((item) => item !== gw));
@@ -84,13 +54,13 @@ export default function Ecommerce() {
 - Product Range: ${productsCount === "small" ? "Under 50 products" : productsCount === "medium" ? "50 - 500 products" : "500+ products"}
 - Gateways: ${gateways.join(", ")}
 - Features: ${features.join(", ")}
-- Mock Estimate: Rs. ${calculatePrice().toLocaleString("en-IN")}`;
+- Pricing: Custom quote after scope review.`;
 
     navigate("/quote", {
       state: {
         projectType: "E-commerce Store",
         requirements: specsSummary,
-        estimateTotal: calculatePrice(),
+        budget: "Flexible / Custom",
       },
     });
   };
@@ -98,8 +68,8 @@ export default function Ecommerce() {
   return (
     <PageTransition>
       <SEO 
-        title="E-commerce Website Design in Mumbai | Online Store from ₹18,000 | SiteNova"
-        description="Launch your online store in Mumbai. SiteNova builds fast, mobile-first e-commerce websites with Razorpay integration, coupon systems & SEO — delivered in 14 days. From ₹18,000."
+        title="E-commerce Website Design in Mumbai | Custom Store Quote | SiteNova"
+        description="Plan your Mumbai online store with SiteNova. Choose your platform, product range and checkout features, then request a custom quote with an agreed scope and schedule."
         canonicalUrl="/services/ecommerce"
         keywords={["e-commerce web design Mumbai", "online store developer Mumbai", "Shopify developer Mumbai", "WooCommerce website designer", "custom e-commerce development"]}
 
@@ -153,7 +123,7 @@ export default function Ecommerce() {
               href="#estimator"
               className="inline-flex items-center justify-center rounded-lg border border-border bg-secondary px-6 py-3 text-sm font-medium text-foreground hover:bg-secondary/80 transition-colors"
             >
-              Price Calculator
+              Plan your store scope
             </a>
           </div>
         </div>
@@ -211,14 +181,14 @@ export default function Ecommerce() {
           {/* Right Column: Interactive Estimator Widget */}
           <div className="rounded-3xl border border-border bg-card/60 p-8 shadow-xl backdrop-blur-md relative">
             <div className="absolute top-0 right-8 -translate-y-1/2 rounded-full bg-primary/15 border border-primary/20 px-3.5 py-1 text-xs font-semibold text-primary backdrop-blur">
-              Real-time Quote
+              Custom quote
             </div>
             
             <h3 className="font-heading text-2xl font-bold tracking-tight">
-              Project Cost Estimator
+              Store Scope Planner
             </h3>
             <p className="mt-1.5 text-xs text-muted-foreground">
-              Select your specifications below for an instant custom estimate.
+              Select your specifications to include in a custom quote request.
             </p>
 
             <div className="mt-6 space-y-6">
@@ -338,13 +308,12 @@ export default function Ecommerce() {
 
               {/* Estimate Output */}
               <div className="rounded-2xl border border-primary/20 bg-primary/5 p-5 mt-6 text-center">
-                <span className="text-xs uppercase tracking-wider text-muted-foreground">Estimated Setup Cost</span>
+                <span className="text-xs uppercase tracking-wider text-muted-foreground">Project Pricing</span>
                 <div className="mt-1 font-heading text-4xl font-extrabold text-foreground">
-                  Rs. {calculatePrice().toLocaleString("en-IN")}
-                  <span className="text-sm font-normal text-muted-foreground"> onwards</span>
+                  Custom quote
                 </div>
                 <p className="mt-1.5 text-[11px] text-muted-foreground leading-relaxed">
-                  Includes development, theme layout setup, database/checkout wiring, and 1 month support. Excludes platform hosting (e.g. Shopify plan).
+                  Development, integrations, support, platform fees and delivery are agreed in your proposal. No fixed total is calculated here.
                 </p>
               </div>
 
